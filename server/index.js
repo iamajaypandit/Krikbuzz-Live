@@ -1,0 +1,136 @@
+import "dotenv/config";
+import http from "http";
+import express from "express";
+import cors from "cors";
+import { WebSocketServer, WebSocket } from "ws";
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Abhi memory me; agle step me MongoDB
+const balls = []; // ab tak ki saari balls (replay ke liye)
+let seq = 0;      // hamesha badhta hai, match loop hone pe bhi
+
+// ---------- Simulator ----------
+let game = 1;
+let state;
+
+function newInnings(innings, target = null) {
+  return {
+    innings, target,
+    runs: 0, wickets: 0, legalBalls: 0,
+    striker: 1, nonStriker: 2, nextBatter: 3,
+  };
+}
+state = newInnings(1);
+
+function swapStrike() {
+  [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
+}
+
+function randomOutcome() {
+  const r = Math.random();
+  if (r < 0.04) return { runs: 0, extraType: "wide" };
+  if (r < 0.06) return { runs: 0, extraType: "noball" };
+  if (r < 0.11) return { runs: 0, wicket: true };
+  const options = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 6];
+  return { runs: options[Math.floor(Math.random() * options.length)] };
+}
+
+function bowlBall() {
+  const { runs, extraType = null, wicket = false } = randomOutcome();
+  const extras = extraType ? 1 : 0;
+  const over = Math.floor(state.legalBalls / 6);
+  const batter = `Batter ${state.striker}`;
+
+  state.runs += runs + extras;
+  if (!extraType) state.legalBalls++; // wide/no-ball count nahi hote
+  if (wicket) {
+    state.wickets++;
+    state.striker = state.nextBatter++;
+  }
+  if (runs % 2 === 1) swapStrike();
+  if (!extraType && state.legalBalls % 6 === 0) swapStrike(); // over khatam
+
+  const ball = {
+    type: "ball",
+    seq: ++seq,
+    matchId: "demo",
+    game,
+    innings: state.innings,
+    over, // 0 se shuru
+    batter,
+    bowler: `Bowler ${(over % 5) + 1}`,
+    runs, extras, extraType, wicket,
+    score: {
+      runs: state.runs,
+      wickets: state.wickets,
+      overs: `${Math.floor(state.legalBalls / 6)}.${state.legalBalls % 6}`,
+      runRate: state.legalBalls
+        ? Number(((state.runs * 6) / state.legalBalls).toFixed(2))
+        : 0,
+      target: state.target,
+    },
+  };
+
+  balls.push(ball);
+  broadcast(ball);
+
+  const chased = state.target !== null && state.runs >= state.target;
+  if (chased || state.wickets === 10 || state.legalBalls === 120) {
+    if (state.innings === 1) {
+      state = newInnings(2, state.runs + 1);
+    } else {
+      game++;
+      state = newInnings(1);
+    }
+  }
+}
+
+// ---------- REST API ----------
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
+app.get("/api/matches", (req, res) =>
+  res.json({ matches: [{ id: "demo", name: "Demo Match", status: "live" }] })
+);
+
+app.get("/api/matches/:id/balls", (req, res) => {
+  if (req.params.id !== "demo") {
+    return res.status(404).json({ error: "Match not found" });
+  }
+  const since = Number(req.query.since) || 0;
+  res.json({ balls: balls.filter((b) => b.seq > since) });
+});
+
+// ---------- WebSocket ----------
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server, path: "/ws" });
+
+wss.on("connection", (ws, req) => {
+  const { searchParams } = new URL(req.url, "http://localhost");
+  ws.matchId = searchParams.get("matchId");
+  const since = Number(searchParams.get("since")) || 0;
+
+  // Pehle missed balls, order me. Ye loop synchronous hai,
+  // isliye beech me koi live ball nahi ghus sakti.
+  for (const ball of balls) {
+    if (ball.matchId === ws.matchId && ball.seq > since) {
+      ws.send(JSON.stringify(ball));
+    }
+  }
+});
+
+function broadcast(ball) {
+  const message = JSON.stringify(ball);
+  for (const ws of wss.clients) {
+    if (ws.readyState === WebSocket.OPEN && ws.matchId === ball.matchId) {
+      ws.send(message);
+    }
+  }
+}
+
+setInterval(bowlBall, 2500); // har 3 sec ke andar ek ball
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
