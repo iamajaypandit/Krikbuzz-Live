@@ -1,14 +1,19 @@
+import dns from "node:dns";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 import "dotenv/config";
 import http from "http";
 import express from "express";
 import cors from "cors";
+import mongoose from "mongoose";
 import { WebSocketServer, WebSocket } from "ws";
+import { authRouter, requireAuth, requireAdmin } from "./auth.js";
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use("/api/auth", authRouter);
 
-// Abhi memory me; agle step me MongoDB
+// Balls abhi memory me hain; baad me MongoDB
 const balls = []; // ab tak ki saari balls (replay ke liye)
 let seq = 0;      // hamesha badhta hai, match loop hone pe bhi
 
@@ -103,6 +108,14 @@ app.get("/api/matches/:id/balls", (req, res) => {
   res.json({ balls: balls.filter((b) => b.seq > since) });
 });
 
+app.post("/api/matches/:id/simulate", requireAuth, requireAdmin, (req, res) => {
+  if (req.params.id !== "demo") {
+    return res.status(404).json({ error: "Match not found" });
+  }
+  bowlBall();
+  res.json({ ok: true });
+});
+
 // ---------- WebSocket ----------
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: "/ws" });
@@ -112,8 +125,7 @@ wss.on("connection", (ws, req) => {
   ws.matchId = searchParams.get("matchId");
   const since = Number(searchParams.get("since")) || 0;
 
-  // Pehle missed balls, order me. Ye loop synchronous hai,
-  // isliye beech me koi live ball nahi ghus sakti.
+  // Pehle missed balls, order me, phir live
   for (const ball of balls) {
     if (ball.matchId === ws.matchId && ball.seq > since) {
       ws.send(JSON.stringify(ball));
@@ -129,6 +141,9 @@ function broadcast(ball) {
     }
   }
 }
+
+await mongoose.connect(process.env.MONGO_URI);
+console.log("MongoDB connected");
 
 setInterval(bowlBall, 2500); // har 3 sec ke andar ek ball
 
