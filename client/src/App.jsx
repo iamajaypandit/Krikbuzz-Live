@@ -2,7 +2,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useEffect, useState } from "react";
 import "./App.css";
 import Predict from "./Predict";
-
+import Chat from "./Chat";
 const API = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 function label(b) {
@@ -90,7 +90,7 @@ export default function App() {
           </section>
 
           <Predict api={API} latest={latest} />
-
+          <Chat api={API} />
           <section className="card">
             <h3>This over</h3>
             <div className="over">
