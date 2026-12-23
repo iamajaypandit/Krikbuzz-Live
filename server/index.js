@@ -7,12 +7,12 @@ import cors from "cors";
 import mongoose from "mongoose";
 import { WebSocketServer, WebSocket } from "ws";
 import { authRouter, requireAuth, requireAdmin } from "./auth.js";
-
+import { predictionRouter, scoreOver } from "./predictions.js";
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRouter);
-
+app.use("/api/matches", predictionRouter(nextOver));
 // Balls abhi memory me hain; baad me MongoDB
 const balls = []; // ab tak ki saari balls (replay ke liye)
 let seq = 0;      // hamesha badhta hai, match loop hone pe bhi
@@ -42,7 +42,14 @@ function randomOutcome() {
   const options = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 6];
   return { runs: options[Math.floor(Math.random() * options.length)] };
 }
+const runId = Date.now(); // restart pe purani predictions se clash na ho
 
+function nextOver() {
+  const over = Math.floor(state.legalBalls / 6);
+  const last = balls.at(-1);
+  const started = last && last.game === game && last.innings === state.innings && last.over === over;
+  return { game: `${runId}-${game}`, innings: state.innings, over: started ? over + 1 : over };
+}
 function bowlBall() {
   const { runs, extraType = null, wicket = false } = randomOutcome();
   const extras = extraType ? 1 : 0;
@@ -81,7 +88,14 @@ function bowlBall() {
 
   balls.push(ball);
   broadcast(ball);
-
+const overDone = (!extraType && state.legalBalls % 6 === 0) || state.wickets === 10 ||
+    state.legalBalls === 120 || (state.target !== null && state.runs >= state.target);
+  if (overDone) {
+    const total = balls
+      .filter((b) => b.game === game && b.innings === state.innings && b.over === over)
+      .reduce((sum, b) => sum + b.runs + b.extras, 0);
+    scoreOver(`${runId}-${game}`, state.innings, over, total).catch(console.error);
+  }
   const chased = state.target !== null && state.runs >= state.target;
   if (chased || state.wickets === 10 || state.legalBalls === 120) {
     if (state.innings === 1) {
