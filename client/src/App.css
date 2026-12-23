@@ -21,3 +21,23 @@ ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #1f2937; }
 li small { color: #9ca3af; }
 .empty { text-align: center; padding: 40px 0; }
+button, input { padding: 10px 14px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; }
+button { cursor: pointer; }
+.auth { display: grid; gap: 8px; }
+header { gap: 8px; }
+h1 { margin-right: auto; }
+.score, .ball, .status { color: #fff; }
+
+button, .card, li { transition: 0.2s; }
+button:hover { border-color: #10b981; transform: translateY(-2px); }
+.card:hover { border-color: #10b981; }
+li:hover { background: rgba(16, 185, 129, 0.12); }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="light"] body { background: #f1f5f9; color: #111827; }
+:root[data-theme="light"] .card { background: #fff; border-color: #e5e7eb; }
+:root[data-theme="light"] .card:hover { border-color: #10b981; }
+:root[data-theme="light"] li { border-color: #e5e7eb; }
+:root[data-theme="light"] button,
+:root[data-theme="light"] input { background: #fff; color: #111827; border-color: #cbd5e1; }
+:root[data-theme="light"] button:hover { border-color: #10b981; }

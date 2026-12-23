@@ -1,5 +1,7 @@
+import ThemeToggle from "./ThemeToggle";
 import { useEffect, useState } from "react";
 import "./App.css";
+import Predict from "./Predict";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -70,6 +72,7 @@ export default function App() {
         <span role="status" className={status === "Live" ? "status live" : "status"}>
           {status}
         </span>
+        <ThemeToggle />
       </header>
 
       {!latest ? (
@@ -85,6 +88,8 @@ export default function App() {
             <p>Run rate {latest.score.runRate}</p>
             {need !== null && <p className="need">Target {latest.score.target} · Need {need}</p>}
           </section>
+
+          <Predict api={API} latest={latest} />
 
           <section className="card">
             <h3>This over</h3>
