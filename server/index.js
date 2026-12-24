@@ -1,3 +1,5 @@
+import net from "node:net";
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 import dns from "node:dns";
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 import "dotenv/config";
@@ -9,6 +11,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { authRouter, requireAuth, requireAdmin } from "./auth.js";
 import { predictionRouter, scoreOver } from "./predictions.js";
 import { chatRouter } from "./chat.js";
+import { saveBall, getBalls, loadRecent } from "./ballStore.js";
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -89,6 +92,8 @@ function bowlBall() {
   };
 
   balls.push(ball);
+  saveBall(ball);
+  if (balls.length > 2000) balls.shift();
   broadcast(ball);
 const overDone = (!extraType && state.legalBalls % 6 === 0) || state.wickets === 10 ||
     state.legalBalls === 120 || (state.target !== null && state.runs >= state.target);
@@ -116,12 +121,12 @@ app.get("/api/matches", (req, res) =>
   res.json({ matches: [{ id: "demo", name: "Demo Match", status: "live" }] })
 );
 
-app.get("/api/matches/:id/balls", (req, res) => {
+app.get("/api/matches/:id/balls", async (req, res) => {
   if (req.params.id !== "demo") {
     return res.status(404).json({ error: "Match not found" });
   }
   const since = Number(req.query.since) || 0;
-  res.json({ balls: balls.filter((b) => b.seq > since) });
+  res.json({ balls: await getBalls("demo", since) });
 });
 
 app.post("/api/matches/:id/simulate", requireAuth, requireAdmin, (req, res) => {
@@ -160,6 +165,13 @@ function broadcast(ball) {
 
 await mongoose.connect(process.env.MONGO_URI);
 console.log("MongoDB connected");
+
+balls.push(...(await loadRecent()));
+const last = balls.at(-1);
+if (last) {
+  seq = last.seq;
+  game = last.game + 1; // restart pe naya match, seq aage badhega
+}
 
 setInterval(bowlBall, 2500); // har 3 sec ke andar ek ball
 

@@ -84,6 +84,7 @@ export default function Predict({ api, latest }) {
     Log out
   </button>
 )}
+
       <h3>Leaderboard</h3>
       {board.length === 0 && <p>No predictions yet</p>}
       <ol>
