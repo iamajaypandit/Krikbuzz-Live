@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-export default function Predict({ api, latest }) {
-  const [token, setToken] = useState(localStorage.getItem("token"));
+export default function Predict({ api, latest, token, setToken }) {
+  //const [token, setToken] = useState(localStorage.getItem("token"));
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [message, setMessage] = useState("");
   const [board, setBoard] = useState([]);
@@ -75,7 +75,7 @@ export default function Predict({ api, latest }) {
         </div>
       )}
       <p role="status">{message}</p>
-      {token && (
+      {/* {token && (
   <button onClick={() => {
     localStorage.removeItem("token");
     setToken(null);
@@ -83,7 +83,7 @@ export default function Predict({ api, latest }) {
   }}>
     Log out
   </button>
-)}
+)} */}
 
       <h3>Leaderboard</h3>
       {board.length === 0 && <p>No predictions yet</p>}

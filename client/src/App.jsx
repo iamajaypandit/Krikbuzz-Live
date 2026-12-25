@@ -25,7 +25,12 @@ function Ball({ b }) {
 export default function App() {
   const [balls, setBalls] = useState([]);
   const [status, setStatus] = useState("Connecting...");
+const [token, setToken] = useState(localStorage.getItem("token"));
 
+function logout() {
+  localStorage.removeItem("token");
+  setToken(null);
+}
   useEffect(() => {
     let ws, timer;
     let lastSeq = 0;
@@ -69,6 +74,7 @@ export default function App() {
   return (
     <main>
       <header>
+        {token && <button onClick={logout}>Log out</button>}
         <h1>🏏 Krikbuzz Live</h1>
         <span role="status" className={status === "Live" ? "status live" : "status"}>
           {status}
@@ -84,7 +90,8 @@ export default function App() {
             <p>Demo Match · Innings {latest.innings}</p>
             <h2>
               {latest.score.runs}/{latest.score.wickets}
-              <small> ({latest.score.overs} ov)</small>
+              {/* <small> ({latest.score.overs} ov)</small> */}
+              <Predict api={API} latest={latest} token={token} setToken={setToken} />
             </h2>
             <p>Run rate {latest.score.runRate}</p>
             {need !== null && <p className="need">Target {latest.score.target} · Need {need}</p>}
