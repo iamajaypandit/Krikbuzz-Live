@@ -74,12 +74,12 @@ function logout() {
   return (
     <main>
       <header>
-        {token && <button onClick={logout}>Log out</button>}
         <h1>🏏 Krikbuzz Live</h1>
         <span role="status" className={status === "Live" ? "status live" : "status"}>
           {status}
         </span>
         <ThemeToggle />
+        {token && <button onClick={logout}>Log out</button>}
       </header>
 
       {!latest ? (
@@ -90,14 +90,14 @@ function logout() {
             <p>Demo Match · Innings {latest.innings}</p>
             <h2>
               {latest.score.runs}/{latest.score.wickets}
-              {/* <small> ({latest.score.overs} ov)</small> */}
-              <Predict api={API} latest={latest} token={token} setToken={setToken} />
+              <small> ({latest.score.overs} ov)</small>
+              
             </h2>
             <p>Run rate {latest.score.runRate}</p>
             {need !== null && <p className="need">Target {latest.score.target} · Need {need}</p>}
           </section>
-
-          <Predict api={API} latest={latest} />
+        <Predict api={API} latest={latest} token={token} setToken={setToken} />
+          {/* <Predict api={API} latest={latest} /> */}
           <Chat api={API} />
           <Ask api={API} />
           <section className="card">
