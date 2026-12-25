@@ -29,6 +29,7 @@ const [token, setToken] = useState(localStorage.getItem("token"));
 const [alertsOn, setAlertsOn] = useState(
     () => typeof Notification !== "undefined" && Notification.permission === "granted"
   );
+  const [filter, setFilter] = useState("all");
 function logout() {
   localStorage.removeItem("token");
   setToken(null);
@@ -99,61 +100,137 @@ async function toggleAlerts() {
   const need = latest?.score.target
     ? Math.max(latest.score.target - latest.score.runs, 0)
     : null;
-
+const filteredBalls = balls.filter((b) => {
+    if (filter === "W") return b.wicket;
+    if (filter === "6") return b.runs === 6;
+    if (filter === "4") return b.runs === 4;
+    return true;
+  });
   return (
-    <main>
+    <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "16px" }}>
       <header>
         <h1>🏏 Krikbuzz Live</h1>
-        <span role="status" className={status === "Live" ? "status live" : "status"}>
+        <span
+          role="status"
+          className={status === "Live" ? "status live" : "status"}
+        >
           {status}
         </span>
         <ThemeToggle />
-        {token && <button onClick={logout}>Log out</button>}
         <button type="button" onClick={toggleAlerts}>
           {alertsOn ? "Alerts: ON" : "Alerts: OFF"}
         </button>
+        {token && <button onClick={logout}>Log out</button>}
       </header>
 
       {!latest ? (
         <p className="empty">Waiting for the first ball...</p>
       ) : (
-        <>
-          <section className="score">
-            <p>Demo Match · Innings {latest.innings}</p>
-            <h2>
-              {latest.score.runs}/{latest.score.wickets}
-              <small> ({latest.score.overs} ov)</small>
-              
-            </h2>
-            <p>Run rate {latest.score.runRate}</p>
-            {need !== null && <p className="need">Target {latest.score.target} · Need {need}</p>}
-          </section>
-        <Predict api={API} latest={latest} token={token} setToken={setToken} />
-          <Chat api={API} />
-          <Ask api={API} />
-          <section className="card">
-            <h3>This over</h3>
-            <div className="over">
-              {thisOver.map((b) => <Ball key={b.seq} b={b} />)}
-            </div>
-          </section>
+        <div className="crex-layout">
+          {/* LEFT COLUMN: Scoreboard + Over Strip + Commentary */}
+          <div>
+            <section className="crex-hero">
+              <div>
+                <p>Demo Match · Innings {latest.innings}</p>
+                <div className="crex-score-big">
+                  {latest.score.runs}/{latest.score.wickets}{" "}
+                  <small style={{ fontSize: "1rem", fontWeight: 400 }}>
+                    ({latest.score.overs} ov)
+                  </small>
+                </div>
+              </div>
 
-          <section className="card">
-            <h3>Ball by ball</h3>
-            <ul>
-              {balls.map((b) => (
-                <li key={b.seq}>
-                  <Ball b={b} />
-                  <div>
-                    <p>{b.bowler} to {b.batter}</p>
-                    <p>{b.commentary}</p>
-                    <small>Over {b.over + 1}</small>
-                  </div>
-                </li>
+              <div className="crex-event-badge">{label(latest)}</div>
+
+              <div className="crex-rates">
+                <p>CRR: {latest.score.runRate}</p>
+                {need !== null && (
+                  <p className="need">
+                    Target {latest.score.target} · Need {need}
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <div className="crex-over-strip">
+              <strong style={{ marginRight: "8px", fontSize: "0.9rem" }}>
+                This over:
+              </strong>
+              {thisOver.map((b) => (
+                <Ball key={b.seq} b={b} />
               ))}
-            </ul>
-          </section>
-        </>
+            </div>
+
+            <section className="crex-card">
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                  marginBottom: "12px",
+                }}
+              >
+                <h3 style={{ margin: 0 }}>Commentary</h3>
+                <div style={{ display: "flex", gap: "6px" }}>
+                  {["all", "W", "6", "4"].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFilter(f)}
+                      style={{
+                        padding: "4px 10px",
+                        fontSize: "0.8rem",
+                        background:
+                          filter === f ? "var(--accent-blue)" : "var(--bg-pill)",
+                        color: "#fff",
+                        border: "1px solid var(--border)",
+                      }}
+                    >
+                      {f === "all" ? "All" : f === "W" ? "Wickets" : `${f}s`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ul>
+                {filteredBalls.map((b) => (
+                  <li key={b.seq}>
+                    <Ball b={b} />
+                    <div>
+                      <p>
+                        <strong>
+                          {b.bowler} to {b.batter}
+                        </strong>
+                      </p>
+                      <p>{b.commentary}</p>
+                      <small>Over {b.over + 1}</small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          {/* RIGHT SIDEBAR: Predict + Chat + Ask AI */}
+          <aside>
+            <div className="crex-card">
+              <Predict
+                api={API}
+                latest={latest}
+                token={token}
+                setToken={setToken}
+              />
+            </div>
+            <div className="crex-card">
+              <Chat api={API} />
+            </div>
+            <div className="crex-card">
+              <Ask api={API} />
+            </div>
+          </aside>
+        </div>
       )}
     </main>
   );
