@@ -30,23 +30,22 @@ const REACTION_LIST = ["🔥", "🏏", "🎉", "😭"];
       const url = api.replace(/^http/, "ws");
       ws = new WebSocket(`${url}/ws?matchId=demo&since=${Number.MAX_SAFE_INTEGER}`);
       ws.onopen = load;
-      ws.onmessage = (e) => {
-        const m = JSON.parse(e.data);
-        if (m.type === "chat") {
-          setMessages((prev) => {
-            if (prev.some((x) => x._id && m._id && x._id === m._id)) return prev;
-            return [...prev, m].slice(-30);
-          });
-          else if (m.type === "reaction") {
-  const id = m.id || Date.now() + Math.random();
-  const left = 10 + Math.random() * 80;
-  setReactions((prev) => [...prev, { id, emoji: m.emoji, left }]);
-  setTimeout(() => {
-    setReactions((prev) => prev.filter((r) => r.id !== id));
-  }, 2000);
-}
-        }
-      };
+     ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.type === "chat") {
+        setMessages((prev) => {
+          if (prev.some((x) => x._id && m._id && x._id === m._id)) return prev;
+          return [...prev, m].slice(-30);
+        });
+      } else if (m.type === "reaction") {
+        const id = m.id || Date.now() + Math.random();
+        const left = 10 + Math.random() * 80;
+        setReactions((prev) => [...prev, { id, emoji: m.emoji, left }]);
+        setTimeout(() => {
+          setReactions((prev) => prev.filter((r) => r.id !== id));
+        }, 2000);
+      }
+    };
       ws.onclose = () => {
         if (!stopped) timer = setTimeout(connect, 2000);
       };
