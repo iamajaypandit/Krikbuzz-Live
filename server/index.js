@@ -1,3 +1,4 @@
+import { askRouter } from "./ask.js";
 import { commentary, warmCommentary } from "./commentary.js";
 import net from "node:net";
 net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/matches", predictionRouter(nextOver));
 app.use("/api/matches", chatRouter(broadcast));
+app.use("/api/matches", askRouter(() => balls));
 // Balls abhi memory me hain; baad me MongoDB
 const balls = []; // ab tak ki saari balls (replay ke liye)
 let seq = 0;      // hamesha badhta hai, match loop hone pe bhi

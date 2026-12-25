@@ -1,3 +1,4 @@
+import Ask from "./Ask";
 import ThemeToggle from "./ThemeToggle";
 import { useEffect, useState } from "react";
 import "./App.css";
@@ -91,6 +92,7 @@ export default function App() {
 
           <Predict api={API} latest={latest} />
           <Chat api={API} />
+          <Ask api={API} />
           <section className="card">
             <h3>This over</h3>
             <div className="over">
