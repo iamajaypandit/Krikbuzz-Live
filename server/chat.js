@@ -2,9 +2,6 @@ import express from "express";
 import mongoose from "mongoose";
 import { requireAuth } from "./auth.js";
 
-// const Message = mongoose.model("Message", new mongoose.Schema({
-//   matchId: String, name: String, text: String,
-// }, { timestamps: true }));
 const Message = mongoose.model("Message", new mongoose.Schema({
   matchId: String,
   name: String,
@@ -58,18 +55,6 @@ export function chatRouter(send) {
     res.json({ messages: list.reverse() });
   });
 
-  // router.post("/:id/chat", requireAuth, async (req, res) => {
-  //   if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
-  //   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-  //   if (!text || text.length > 200) return res.status(400).json({ error: "1-200 characters" });
-  //   if (rateLimited(req.user.id)) return res.status(429).json({ error: "Slow down" });
-  //   if (await isAbusive(text)) return res.status(422).json({ error: "Message blocked" });
-
-  //   const user = await mongoose.model("User").findById(req.user.id);
-  //   const msg = await Message.create({ matchId: "demo", name: user?.name || "Fan", text });
-  //   send({ type: "chat", ...msg.toObject() });
-  //   res.status(201).json({ ok: true });
-  // });
  router.post("/:id/chat", requireAuth, async (req, res) => {
   if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";

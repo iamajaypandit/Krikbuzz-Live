@@ -97,7 +97,6 @@ function logout() {
             {need !== null && <p className="need">Target {latest.score.target} · Need {need}</p>}
           </section>
         <Predict api={API} latest={latest} token={token} setToken={setToken} />
-          {/* <Predict api={API} latest={latest} /> */}
           <Chat api={API} />
           <Ask api={API} />
           <section className="card">

@@ -2,12 +2,12 @@ import express from "express";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-walletBalance: { type: Number, default: 100 },
 const User = mongoose.model("User", new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true, lowercase: true },
   password: { type: String, required: true }, // sirf hash
   role: { type: String, enum: ["fan", "admin"], default: "fan" },
+  walletBalance: { type: Number, default: 100 },
 }));
 
 function sendToken(res, user) {

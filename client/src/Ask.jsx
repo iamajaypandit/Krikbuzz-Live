@@ -22,17 +22,6 @@ export default function Ask({ api }) {
     }
   }
 
-//   function listen() {
-//     const mic = new Speech();
-//     mic.lang = "en-IN";
-//     mic.onresult = (e) => {
-//       const text = e.results[0][0].transcript;
-//       setQuestion(text);
-//       ask(text);
-//     };
-//     mic.onerror = () => setAnswer("Mic did not work, please type.");
-//     mic.start();
-//   }
 function listen() {
   if (!Speech) {
     setAnswer("Voice not supported in this browser, please type.");
