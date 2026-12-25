@@ -1,4 +1,4 @@
-import { commentary, warmCommentary } from "./commentry.js";
+import { commentary, warmCommentary } from "./commentary.js";
 import net from "node:net";
 net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 import dns from "node:dns";

@@ -106,6 +106,7 @@ export default function App() {
                   <Ball b={b} />
                   <div>
                     <p>{b.bowler} to {b.batter}</p>
+                    <p>{b.commentary}</p>
                     <small>Over {b.over + 1}</small>
                   </div>
                 </li>
