@@ -81,22 +81,7 @@ const REACTION_LIST = ["🔥", "🏏", "🎉", "😭"];
 
       const data = await res.json();
       if (!res.ok) return setError(data.error || "Message send nahi hua");
-      async function sendReaction(emoji) {
-  const token = localStorage.getItem("token");
-  if (!token) return setError("Pehle login karo");
-  try {
-    await fetch(`${api}/api/matches/demo/react`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ emoji }),
-    });
-  } catch {
-    setError("Reaction nahi gayi");
-  }
-}
+
       if (data.walletBalance !== undefined) setBalance(data.walletBalance);
       setText("");
       setAmount(0);
@@ -105,7 +90,31 @@ const REACTION_LIST = ["🔥", "🏏", "🎉", "😭"];
       setError("Network error");
     }
   }
+async function sendReaction(emoji) {
+    // 1. Click karte hi turant float dikhao
+    const id = Date.now() + Math.random();
+    const left = 10 + Math.random() * 80;
+    setReactions((prev) => [...prev, { id, emoji, left }]);
+    setTimeout(() => {
+      setReactions((prev) => prev.filter((r) => r.id !== id));
+    }, 2000);
 
+    // 2. WebSocket ke through baaki sabko bhejo
+    const token = localStorage.getItem("token");
+    if (!token) return setError("Pehle login karo");
+    try {
+      await fetch(`${api}/api/matches/demo/react`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ emoji }),
+      });
+    } catch {
+      setError("Reaction nahi gayi");
+    }
+  }
   return (
     <section className="card">
       <div className="chat-header">
