@@ -1,3 +1,4 @@
+import { commentary, warmCommentary } from "./commentry.js";
 import net from "node:net";
 net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 import dns from "node:dns";
@@ -90,7 +91,7 @@ function bowlBall() {
       target: state.target,
     },
   };
-
+  ball.commentary = commentary(ball);
   balls.push(ball);
   saveBall(ball);
   if (balls.length > 2000) balls.shift();
@@ -172,7 +173,7 @@ if (last) {
   seq = last.seq;
   game = last.game + 1; // restart pe naya match, seq aage badhega
 }
-
+warmCommentary(); 
 setInterval(bowlBall, 2500); // har 3 sec ke andar ek ball
 
 const PORT = process.env.PORT || 3000;
