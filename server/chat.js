@@ -93,5 +93,15 @@ export function chatRouter(send) {
   send({ type: "chat", ...msg.toObject() });
   res.status(201).json({ ok: true, message: msg, walletBalance: user?.walletBalance ?? 100 });
 });
+const ALLOWED_REACTIONS = ["🔥", "🏏", "🎉", "😭"];
+
+router.post("/:id/react", requireAuth, (req, res) => {
+  if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
+  const emoji = ALLOWED_REACTIONS.includes(req.body?.emoji) ? req.body.emoji : null;
+  if (!emoji) return res.status(400).json({ error: "Invalid reaction" });
+
+  send({ type: "reaction", emoji, id: Date.now() + Math.random() });
+  res.json({ ok: true });
+});
   return router;
 }

@@ -125,3 +125,49 @@ li:hover { background: rgba(16, 185, 129, 0.12); }
   font-weight: 700;
   margin: 0 4px;
 }
+.reaction-layer {
+  position: relative;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.floating-emoji {
+  position: absolute;
+  bottom: 0;
+  font-size: 1.6rem;
+  animation: floatUp 2s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-140px) scale(1.4);
+    opacity: 0;
+  }
+}
+
+.reaction-bar {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.reaction-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.reaction-btn:hover {
+  transform: scale(1.15);
+  border-color: #10b981;
+}

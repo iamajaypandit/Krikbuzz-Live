@@ -8,7 +8,8 @@ export default function Chat({ api }) {
   const [amount, setAmount] = useState(0);
   const [balance, setBalance] = useState(100);
   const [now, setNow] = useState(Date.now());
-
+ const [reactions, setReactions] = useState([]);
+const REACTION_LIST = ["🔥", "🏏", "🎉", "😭"];
   // Har 1 second mein timer update taaki pinned banner time khatam hone pe hat jaye
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -36,6 +37,14 @@ export default function Chat({ api }) {
             if (prev.some((x) => x._id && m._id && x._id === m._id)) return prev;
             return [...prev, m].slice(-30);
           });
+          else if (m.type === "reaction") {
+  const id = m.id || Date.now() + Math.random();
+  const left = 10 + Math.random() * 80;
+  setReactions((prev) => [...prev, { id, emoji: m.emoji, left }]);
+  setTimeout(() => {
+    setReactions((prev) => prev.filter((r) => r.id !== id));
+  }, 2000);
+}
         }
       };
       ws.onclose = () => {
@@ -73,7 +82,22 @@ export default function Chat({ api }) {
 
       const data = await res.json();
       if (!res.ok) return setError(data.error || "Message send nahi hua");
-
+      async function sendReaction(emoji) {
+  const token = localStorage.getItem("token");
+  if (!token) return setError("Pehle login karo");
+  try {
+    await fetch(`${api}/api/matches/demo/react`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ emoji }),
+    });
+  } catch {
+    setError("Reaction nahi gayi");
+  }
+}
       if (data.walletBalance !== undefined) setBalance(data.walletBalance);
       setText("");
       setAmount(0);
@@ -116,7 +140,26 @@ export default function Chat({ api }) {
           </li>
         ))}
       </ul>
+     <div className="reaction-layer">
+  {reactions.map((r) => (
+    <span key={r.id} className="floating-emoji" style={{ left: `${r.left}%` }}>
+      {r.emoji}
+    </span>
+  ))}
+</div>
 
+<div className="reaction-bar">
+  {REACTION_LIST.map((emoji) => (
+    <button
+      key={emoji}
+      type="button"
+      className="reaction-btn"
+      onClick={() => sendReaction(emoji)}
+    >
+      {emoji}
+    </button>
+  ))}
+</div>
       {/* Paid Tier Selector */}
       <div className="tier-row">
         {[
