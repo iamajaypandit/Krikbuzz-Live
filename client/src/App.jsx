@@ -26,11 +26,30 @@ export default function App() {
   const [balls, setBalls] = useState([]);
   const [status, setStatus] = useState("Connecting...");
 const [token, setToken] = useState(localStorage.getItem("token"));
-
+const [alertsOn, setAlertsOn] = useState(
+    () => typeof Notification !== "undefined" && Notification.permission === "granted"
+  );
 function logout() {
   localStorage.removeItem("token");
   setToken(null);
 }
+async function toggleAlerts() {
+    if (typeof Notification === "undefined") {
+      alert("Is browser mein notifications supported nahi hain.");
+      return;
+    }
+    if (alertsOn) {
+      setAlertsOn(false);
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      setAlertsOn(true);
+      new Notification("Krikbuzz Live Alerts ON", {
+        body: "Ab har wicket pe aapko instant alert milega!",
+      });
+    }
+  }
   useEffect(() => {
     let ws, timer;
     let lastSeq = 0;
@@ -45,6 +64,16 @@ function logout() {
         if (ball.type !== "ball" || ball.seq <= lastSeq) return;
         lastSeq = ball.seq;
         setBalls((prev) => [ball, ...prev].slice(0, 30));
+        if (
+          ball.wicket &&
+          typeof Notification !== "undefined" &&
+          Notification.permission === "granted"
+        ) {
+          new Notification("WICKET! Krikbuzz Live", {
+            body: `Over ${ball.over + 1} · ${ball.bowler} to ${ball.batter}: ${ball.commentary || "Out!"}`,
+            tag: `wicket-${ball.seq}`,
+          });
+        }
       };
       ws.onclose = () => {
         if (stopped) return;
@@ -80,6 +109,9 @@ function logout() {
         </span>
         <ThemeToggle />
         {token && <button onClick={logout}>Log out</button>}
+        <button type="button" onClick={toggleAlerts}>
+          {alertsOn ? "Alerts: ON" : "Alerts: OFF"}
+        </button>
       </header>
 
       {!latest ? (
