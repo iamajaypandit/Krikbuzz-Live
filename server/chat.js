@@ -2,8 +2,16 @@ import express from "express";
 import mongoose from "mongoose";
 import { requireAuth } from "./auth.js";
 
+// const Message = mongoose.model("Message", new mongoose.Schema({
+//   matchId: String, name: String, text: String,
+// }, { timestamps: true }));
 const Message = mongoose.model("Message", new mongoose.Schema({
-  matchId: String, name: String, text: String,
+  matchId: String,
+  name: String,
+  text: String,
+  amount: { type: Number, default: 0 },
+  isHighlighted: { type: Boolean, default: false },
+  pinnedUntil: { type: Date, default: null },
 }, { timestamps: true }));
 
 const recent = new Map(); // userId -> pichhle 10 sec ke message times
@@ -50,18 +58,55 @@ export function chatRouter(send) {
     res.json({ messages: list.reverse() });
   });
 
-  router.post("/:id/chat", requireAuth, async (req, res) => {
-    if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
-    const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-    if (!text || text.length > 200) return res.status(400).json({ error: "1-200 characters" });
-    if (rateLimited(req.user.id)) return res.status(429).json({ error: "Slow down" });
-    if (await isAbusive(text)) return res.status(422).json({ error: "Message blocked" });
+  // router.post("/:id/chat", requireAuth, async (req, res) => {
+  //   if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
+  //   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  //   if (!text || text.length > 200) return res.status(400).json({ error: "1-200 characters" });
+  //   if (rateLimited(req.user.id)) return res.status(429).json({ error: "Slow down" });
+  //   if (await isAbusive(text)) return res.status(422).json({ error: "Message blocked" });
 
-    const user = await mongoose.model("User").findById(req.user.id);
-    const msg = await Message.create({ matchId: "demo", name: user?.name || "Fan", text });
-    send({ type: "chat", ...msg.toObject() });
-    res.status(201).json({ ok: true });
+  //   const user = await mongoose.model("User").findById(req.user.id);
+  //   const msg = await Message.create({ matchId: "demo", name: user?.name || "Fan", text });
+  //   send({ type: "chat", ...msg.toObject() });
+  //   res.status(201).json({ ok: true });
+  // });
+ router.post("/:id/chat", requireAuth, async (req, res) => {
+  if (req.params.id !== "demo") return res.status(404).json({ error: "Match not found" });
+  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const allowedAmounts = [0, 20, 50];
+  const paidAmount = allowedAmounts.includes(Number(req.body?.amount)) ? Number(req.body.amount) : 0;
+
+  if (!text || text.length > 200) return res.status(400).json({ error: "1-200 characters" });
+  if (rateLimited(req.user.id)) return res.status(429).json({ error: "Slow down" });
+  if (await isAbusive(text)) return res.status(422).json({ error: "Message blocked" });
+
+  const User = mongoose.model("User");
+  let user;
+  if (paidAmount > 0) {
+    user = await User.findOneAndUpdate(
+      { _id: req.user.id, walletBalance: { $gte: paidAmount } },
+      { $inc: { walletBalance: -paidAmount } },
+      { new: true }
+    );
+    if (!user) return res.status(400).json({ error: `Insufficient balance for ₹${paidAmount}` });
+  } else {
+    user = await User.findById(req.user.id);
+  }
+
+  const pinDurationMs = paidAmount === 50 ? 30000 : paidAmount === 20 ? 15000 : 0;
+  const pinnedUntil = pinDurationMs > 0 ? new Date(Date.now() + pinDurationMs) : null;
+
+  const msg = await Message.create({
+    matchId: "demo",
+    name: user?.name || "Fan",
+    text,
+    amount: paidAmount,
+    isHighlighted: paidAmount > 0,
+    pinnedUntil,
   });
 
+  send({ type: "chat", ...msg.toObject() });
+  res.status(201).json({ ok: true, message: msg, walletBalance: user?.walletBalance ?? 100 });
+});
   return router;
 }

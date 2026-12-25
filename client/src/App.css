@@ -41,3 +41,87 @@ li:hover { background: rgba(16, 185, 129, 0.12); }
 :root[data-theme="light"] button,
 :root[data-theme="light"] input { background: #fff; color: #111827; border-color: #cbd5e1; }
 :root[data-theme="light"] button:hover { border-color: #10b981; }
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wallet-badge {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.pinned-banner {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.pinned-banner.boost {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+.pinned-banner.super {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(249, 115, 22, 0.2));
+  border: 1px solid rgba(249, 115, 22, 0.6);
+}
+
+.pin-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+}
+
+.tier-row {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.tier-btn {
+  font-size: 0.75rem;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.tier-btn.active {
+  background: #f59e0b;
+  color: #0f172a;
+  border-color: #f59e0b;
+  font-weight: 600;
+}
+
+.chat-item.paid-boost {
+  border-left: 3px solid #f59e0b;
+  padding-left: 8px;
+  background: rgba(245, 158, 11, 0.08);
+  border-radius: 6px;
+}
+
+.chat-item.paid-super {
+  border-left: 3px solid #f97316;
+  padding-left: 8px;
+  background: rgba(249, 115, 22, 0.12);
+  border-radius: 6px;
+}
+
+.paid-chip {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #0f172a;
+  font-weight: 700;
+  margin: 0 4px;
+}
