@@ -131,7 +131,51 @@ app.get("/api/matches/:id/balls", async (req, res) => {
   const since = Number(req.query.since) || 0;
   res.json({ balls: await getBalls("demo", since) });
 });
+app.get("/api/matches/:id/summary", (req, res) => {
+  try {
+    const matchId = req.params.id;
+    const innings = Number(req.query.innings) || 1;
+    const inningsBalls = balls.filter(
+      (b) => b.matchId === matchId && b.innings === innings
+    );
 
+    if (inningsBalls.length === 0) {
+      return res.json({ highlights: ["Abhi is innings ka data available nahi hai."] });
+    }
+
+    const batterRuns = {};
+    const overRuns = {};
+    const overWickets = {};
+    let maxWicketOver = null;
+    let wicketsInMaxOver = 0;
+
+    for (const b of inningsBalls) {
+      const runs = b.runs || 0;
+      batterRuns[b.batter] = (batterRuns[b.batter] || 0) + runs;
+      overRuns[b.over] = (overRuns[b.over] || 0) + runs;
+      if (b.wicket) {
+        overWickets[b.over] = (overWickets[b.over] || 0) + 1;
+        if (overWickets[b.over] > wicketsInMaxOver) {
+          wicketsInMaxOver = overWickets[b.over];
+          maxWicketOver = b.over;
+        }
+      }
+    }
+
+    const topBatter = Object.entries(batterRuns).sort((a, b) => b[1] - a[1])[0];
+    const bestOver = Object.entries(overRuns).sort((a, b) => b[1] - a[1])[0];
+
+    const highlights = [
+      `Top Scorer: ${topBatter ? `${topBatter[0]} scored ${topBatter[1]} runs` : "N/A"}`,
+      `Best Over: Over ${bestOver ? Number(bestOver[0]) + 1 : 1} yielded ${bestOver ? bestOver[1] : 0} runs`,
+      `Turning Point: ${maxWicketOver !== null ? `Over ${Number(maxWicketOver) + 1} saw ${wicketsInMaxOver} wicket(s)` : "No major collapse in this innings"}`,
+    ];
+
+    res.json({ innings, highlights });
+  } catch (err) {
+    res.status(500).json({ error: "Summary generate nahi ho paayi." });
+  }
+});
 app.post("/api/matches/:id/simulate", requireAuth, requireAdmin, (req, res) => {
   if (req.params.id !== "demo") {
     return res.status(404).json({ error: "Match not found" });

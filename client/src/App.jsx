@@ -37,6 +37,22 @@ const [alertsOn, setAlertsOn] = useState(
   );
   const [filter, setFilter] = useState("all");
   const [toast, setToast] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+
+  async function loadSummary() {
+    setLoadingSummary(true);
+    try {
+      const inn = latest?.innings || 1;
+      const res = await fetch(`${API}/api/matches/demo/summary?innings=${inn}`);
+      const data = await res.json();
+      setSummary(data.highlights || []);
+    } catch {
+      setSummary(["Summary load nahi ho paayi. Dobara try karo."]);
+    } finally {
+      setLoadingSummary(false);
+    }
+  }
 function logout() {
   localStorage.removeItem("token");
   setToken(null);
@@ -144,9 +160,24 @@ const filteredBalls = balls.filter((b) => {
         <button type="button" onClick={toggleAlerts}>
           {alertsOn ? "Alerts: ON" : "Alerts: OFF"}
         </button>
+        <button type="button" onClick={loadSummary} disabled={loadingSummary}>
+          {loadingSummary ? "Loading..." : "AI Summary"}
+        </button>
         {token && <button onClick={logout}>Log out</button>}
       </header>
-
+{summary && (
+        <section className="crex-card" style={{ marginBottom: "12px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <strong>✨ AI Innings Highlights</strong>
+            <button type="button" onClick={() => setSummary(null)}>Close</button>
+          </div>
+          <ul style={{ marginTop: "8px", paddingLeft: "18px" }}>
+            {summary.map((line, i) => (
+              <li key={i} style={{ marginBottom: "4px" }}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!latest ? (
         <p className="empty">Waiting for the first ball...</p>
       ) : (
