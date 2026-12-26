@@ -35,3 +35,8 @@ flowchart LR
 
 ## What breaks first at scale
 The single Node process doing WebSocket fan-out. Next step: several instances with Redis pub/sub and a shared rate limit.
+
+## Testing & Reliability
+- **API Contract Tests (`server/tests/api.test.js`):** Validates core health, matches, summary, authentication, and authorization endpoints using Node.js's built-in test runner (`node --test`).
+- **Environment Flexibility:** Uses `TEST_BASE_URL` so the same test suite can run against both a local server (`http://localhost:3000`) and the live Render deployment (`https://krikbuzz-live-z3uq.onrender.com`).
+- **Database Connectivity:** Connects to MongoDB Atlas via Mongoose with `{ family: 4 }` to force IPv4 DNS resolution and avoid IPv6 timeout issues on restricted networks.
