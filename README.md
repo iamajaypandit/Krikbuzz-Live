@@ -79,3 +79,14 @@ VITE_API_URL=http://localhost:3000
 |---|---|
 | Claude | Project setup, backend, realtime, auth, predictions, chat, AI features, deployment debugging, README |
 | Gemini | UI redesign, Super Chat and wallet, reactions, notifications, filters |
+
+
+## API Contract Testing
+
+This project includes automated API contract tests built with Node.js's built-in test runner (`node --test`).
+
+### Run tests against local backend
+1. Start the backend server:
+   ```bash
+   cd server
+   node index.js
