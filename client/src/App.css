@@ -310,3 +310,26 @@ li:hover { background: rgba(16, 185, 129, 0.12); }
   transform: scale(1.15);
   border-color: #10b981;
 }
+.event-toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 28px;
+  border-radius: 999px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fff;
+  z-index: 999;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: popIn 0.25s ease-out;
+}
+.event-toast.four { background: #2563eb; }
+.event-toast.six { background: #10b981; }
+.event-toast.wicket { background: #dc2626; }
+
+@keyframes popIn {
+  from { opacity: 0; transform: translate(-50%, -12px) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}

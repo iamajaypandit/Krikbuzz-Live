@@ -23,13 +23,20 @@ function Ball({ b }) {
 }
 
 export default function App() {
-  const [balls, setBalls] = useState([]);
+  const [balls, setBalls] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("krikbuzz_last_balls")) || [];
+    } catch {
+      return [];
+    }
+  });
   const [status, setStatus] = useState("Connecting...");
 const [token, setToken] = useState(localStorage.getItem("token"));
 const [alertsOn, setAlertsOn] = useState(
     () => typeof Notification !== "undefined" && Notification.permission === "granted"
   );
   const [filter, setFilter] = useState("all");
+  const [toast, setToast] = useState(null);
 function logout() {
   localStorage.removeItem("token");
   setToken(null);
@@ -64,7 +71,21 @@ async function toggleAlerts() {
         const ball = JSON.parse(e.data);
         if (ball.type !== "ball" || ball.seq <= lastSeq) return;
         lastSeq = ball.seq;
-        setBalls((prev) => [ball, ...prev].slice(0, 30));
+       setBalls((prev) => {
+        const updated = [ball, ...prev].slice(0, 30);
+        localStorage.setItem("krikbuzz_last_balls", JSON.stringify(updated));
+        return updated;
+      });
+      if (ball.wicket) {
+        setToast({ text: "WICKET!", type: "wicket" });
+        setTimeout(() => setToast(null), 2500);
+      } else if (ball.runs === 6) {
+        setToast({ text: "SIX!", type: "six" });
+        setTimeout(() => setToast(null), 2500);
+      } else if (ball.runs === 4) {
+        setToast({ text: "FOUR!", type: "four" });
+        setTimeout(() => setToast(null), 2500);
+      }
         if (
           ball.wicket &&
           typeof Notification !== "undefined" &&
@@ -108,6 +129,9 @@ const filteredBalls = balls.filter((b) => {
   });
   return (
     <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "16px" }}>
+      {toast && (
+        <div className={`event-toast ${toast.type}`}>{toast.text}</div>
+      )}
       <header>
         <h1>🏏 Krikbuzz Live</h1>
         <span
